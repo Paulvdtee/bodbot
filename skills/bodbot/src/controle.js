@@ -24,8 +24,13 @@ export function keurTekst(tekst, { actie, feiten = '' }) {
 
   const bekend = new Set(getallen(feiten));
   const geld = new Set([...tekst.matchAll(/€\s*(\d+(?:[.,]\d+)*)|(\d+(?:[.,]\d+)*)\s*(?:euro|eur\b|,-)/gi)].map((m) => m[1] ?? m[2]));
+  // Verzendkosten mogen, mits ze in de feiten staan en de zin over verzenden gaat.
+  const verzendkosten = new Set([...feiten.matchAll(/€\s*(\d+(?:,\d+)?)/g)].map((m) => m[1]));
+  const overVerzenden = new Set(tekst.split(/(?<=[.!?])\s+/).filter((z) => /verzend|verstu|post/i.test(z)).flatMap(getallen));
+  if (/€\s/.test(tekst)) fout.push('spatie na het euroteken');
   for (const g of getallen(tekst)) {
     if (naarCenten(g) === actie.bedrag) continue;
+    if (verzendkosten.has(g) && overVerzenden.has(g)) continue;
     if (geld.has(g) || !bekend.has(g)) fout.push(`onverwacht getal ${g}`);
   }
   if (actie.bedrag && !getallen(tekst).some((g) => naarCenten(g) === actie.bedrag)) fout.push('bedrag ontbreekt');

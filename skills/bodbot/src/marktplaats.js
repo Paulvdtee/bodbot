@@ -4,11 +4,22 @@
 import { chromium } from 'playwright-core';
 import { mkdir } from 'node:fs/promises';
 import { PROFIEL } from './opslag.js';
+import { euro } from './regels.js';
 
 const BERICHTEN = 'https://www.marktplaats.nl/messages';
 const pauze = (ms) => new Promise((r) => setTimeout(r, ms));
 const wachtOp = (pagina, naam, timeout = 30_000) =>
   pagina.waitForResponse((r) => r.url().includes(`/messages/api/rpc/${naam}`) && r.ok(), { timeout });
+
+export function feitenUit(l) {
+  const regels = [l.description?.trim()];
+  for (const a of l.attributes ?? []) if (a.value) regels.push(`${a.label}: ${a.value}.`);
+  if (l.deliveryMethod) regels.push(`Levering: ${l.deliveryMethod}.`);
+  for (const o of l.shippingInformation?.selectedShippingOptions ?? []) {
+    regels.push(`Verzendkosten voor de koper: ${euro(o.cost)} via ${o.carrierName} (${o.label}).`);
+  }
+  return regels.filter(Boolean).join('\n');
+}
 
 async function open() {
   await mkdir(PROFIEL, { recursive: true, mode: 0o700 });
@@ -50,20 +61,26 @@ export async function metMarktplaats(doe) {
 
     const gesprek = async (id) => {
       await pauze(2000 + Math.random() * 2000); // rustig aan, één gesprek tegelijk
-      const [b, a] = await Promise.all([
+      const [b] = await Promise.all([
         wachtOp(pagina, 'conversations.getMessagesForConversation'),
-        wachtOp(pagina, 'conversations.getAdvertisement'),
         pagina.goto(`${BERICHTEN}/${encodeURIComponent(id)}`, { waitUntil: 'domcontentloaded' }),
       ]);
-      const ad = (await a.json()).result.data.advertisement;
-      const berichten = (await b.json()).result.data.messages
+      return (await b.json()).result.data.messages
         .toSorted((x, y) => new Date(x.receivedDate) - new Date(y.receivedDate))
         .map((m) => ({ van: m.from === 'otherParticipant' ? 'bieder' : 'ik', tekst: m.text ?? '', type: m.type }));
+    };
+    // Leest de eigen advertentiepagina: prijs, omschrijving, kenmerken en verzending.
+    const advertentie = async (itemId) => {
+      await pauze(1500 + Math.random() * 1500);
+      await pagina.goto(`https://www.marktplaats.nl/seller/view/${encodeURIComponent(itemId)}`, { waitUntil: 'domcontentloaded' });
+      const l = await pagina.evaluate(() => window.__CONFIG__?.listing ?? null);
+      if (!l) throw new Error(`Kan advertentie ${itemId} niet lezen.`);
       return {
-        berichten,
-        advertentie: { itemId: ad.itemId, titel: ad.title, vraagprijs: ad.priceModel?.askingPrice ?? null, actief: ad.isActive, gereserveerd: ad.isReserved },
+        itemId, titel: l.title, vraagprijs: l.price?.priceCent ?? null, feiten: feitenUit(l),
+        beschikbaar: !l.reserved && !l.suspended && l.closeDate > Date.now(),
+        gereserveerd: l.reserved, sluit: new Date(l.closeDate), direct: Boolean(l.buyItNowEnabled),
       };
     };
-    return await doe({ lijst, gesprek });
+    return await doe({ lijst, gesprek, advertentie });
   } finally { await context.close(); }
 }

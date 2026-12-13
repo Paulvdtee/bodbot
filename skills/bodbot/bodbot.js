@@ -9,7 +9,8 @@ const UITLEG = `Gebruik: node bodbot.js <opdracht>
 
   inloggen                     opent Chrome; log zelf in bij Marktplaats
   advertenties                 toont je advertenties waarover gesprekken lopen
-  instellen <nummer> --bodem 90 [--vraagprijs 120] [--feiten "..."]
+  instellen <nummer> --bodem 90 [--feiten "..."]
+                               feiten zijn extra; de advertentietekst leest hij zelf
   vergeten <nummer>            bot bemoeit zich niet meer met deze advertentie
   proef                        toont wat de bot zou antwoorden; verstuurt niets`;
 
@@ -27,14 +28,14 @@ const opdrachten = {
 
   async advertenties() {
     const ingesteld = await leesAdvertenties();
-    await metMarktplaats(async ({ lijst, gesprek }) => {
+    await metMarktplaats(async ({ lijst, advertentie }) => {
       const perAd = Map.groupBy(await lijst(), (g) => g.itemId);
       if (!perAd.size) console.log('Geen gesprekken over eigen advertenties.');
       for (const [itemId, gesprekken] of perAd) {
-        const { advertentie: a } = await gesprek(gesprekken[0].id);
+        const a = await advertentie(itemId);
         const eigen = ingesteld[itemId];
-        if (a.vraagprijs && !eigen) ingesteld[itemId] = { titel: a.titel, vraagprijs: a.vraagprijs };
-        console.log(`${itemId}  ${a.titel}  vraagprijs ${a.vraagprijs ? euro(a.vraagprijs) : 'onbekend'}  gesprekken ${gesprekken.length}  ${a.actief ? '' : '(niet actief) '}${eigen?.bodem ? `bodem ${euro(eigen.bodem)}` : 'nog geen bodemprijs'}`);
+        ingesteld[itemId] = { ...eigen, titel: a.titel, vraagprijs: a.vraagprijs ?? eigen?.vraagprijs };
+        console.log(`${itemId}  ${a.titel}\n  vraagprijs ${a.vraagprijs ? euro(a.vraagprijs) : 'onbekend'}, ${eigen?.bodem ? `bodem ${euro(eigen.bodem)}` : 'nog geen bodemprijs'}, ${gesprekken.length} gesprek(ken), loopt tot ${a.sluit.toLocaleString('nl-NL')}${a.beschikbaar ? '' : ' (niet beschikbaar)'}`);
       }
     });
     await bewaarAdvertenties(ingesteld);
@@ -65,20 +66,27 @@ const opdrachten = {
   async proef() {
     const ingesteld = await leesAdvertenties();
     console.log('PROEF: er wordt niets verstuurd.');
-    await metMarktplaats(async ({ lijst, gesprek }) => {
+    await metMarktplaats(async ({ lijst, gesprek, advertentie }) => {
+      const gelezen = new Map();
       for (const g of await lijst()) {
         const kop = `\n${g.titel} / ${g.bieder}`;
-        const ad = ingesteld[g.itemId];
-        if (!ad?.bodem) { console.log(`${kop}\n  Overgeslagen: nog geen bodemprijs.`); continue; }
+        const eigen = ingesteld[g.itemId];
+        if (!eigen?.bodem) { console.log(`${kop}\n  Overgeslagen: nog geen bodemprijs.`); continue; }
         if (!g.laatsteVanBieder) { console.log(`${kop}\n  Bieder is aan zet.`); continue; }
-        const { berichten, advertentie } = await gesprek(g.id);
-        if (!advertentie.actief || advertentie.gereserveerd) { console.log(`${kop}\n  Overgeslagen: gereserveerd of niet actief.`); continue; }
+        if (!gelezen.has(g.itemId)) gelezen.set(g.itemId, await advertentie(g.itemId));
+        const ad = gelezen.get(g.itemId);
+        if (!ad.beschikbaar) { console.log(`${kop}\n  Overgeslagen: gereserveerd, verlopen of niet actief.`); continue; }
+        const berichten = await gesprek(g.id);
         if (berichten.some((b) => b.van === 'ik')) { console.log(`${kop}\n  Overgeslagen: hier praat je zelf al.`); continue; }
         const laatste = berichten.at(-1);
         console.log(`${kop}\n  Bieder: ${laatste.tekst}`);
         if (laatste.type !== 'text') { console.log(`  Voor jou: onbekend soort bericht (${laatste.type}).`); continue; }
-        const u = await ronde({ ...ad, titel: advertentie.titel }, nieuweStand(), berichten);
+        const u = await ronde({
+          titel: ad.titel, vraagprijs: ad.vraagprijs ?? eigen.vraagprijs, bodem: eigen.bodem,
+          feiten: [ad.feiten, eigen.feiten].filter(Boolean).join('\n'),
+        }, nieuweStand(), berichten);
         console.log(u.tekst ? `  Bot zou sturen: ${u.tekst}` : `  ${u.actie.soort === 'melden' ? 'Voor jou' : 'Niets'}: ${u.actie.reden}`);
+        if (u.terugval) console.log(`  (eerdere versie afgekeurd: ${u.terugval.join(', ')})`);
       }
     });
   },

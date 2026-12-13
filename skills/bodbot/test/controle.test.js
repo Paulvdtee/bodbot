@@ -9,18 +9,26 @@ const ok = (t, o = {}) => assert.deepEqual(keurTekst(t, { actie: tegen, ...o }),
 const fout = (t, o = {}) => assert.notEqual(keurTekst(t, { actie: tegen, ...o }).length, 0, t);
 
 test('goede teksten komen erdoor', () => {
-  ok('Bedankt voor je bod! Ik kan zakken naar € 85.');
+  ok('Bedankt voor je bod! Ik kan zakken naar €85.');
   ok('Voor 85 euro mag je hem hebben wat mij betreft?');
-  ok('Het zijn 24 delen. € 85 lijkt me netjes.', { feiten: '24 delen' });
+  ok('Het zijn 24 delen. €85 lijkt me netjes.', { feiten: '24 delen' });
+});
+
+test('verzendkosten mogen alleen als ze in de advertentie staan', () => {
+  const feiten = 'Verzenden via PostNL kost €4,40.';
+  ok('Ik kan zakken naar €85. Verzenden kost €4,40.', { feiten });
+  fout('Ik kan zakken naar €85. Of anders €4,40.', { feiten });
+  fout('Ik kan zakken naar €85. Verzenden kost €3,40.', { feiten });
+  fout('Ik kan zakken naar € 85.');
 });
 
 test('foute teksten worden afgekeurd', () => {
   for (const t of [
-    '€ 70 mag ook.', '€ 85, of 70 als je snel bent.', 'Akkoord, € 85!', '€ 85, dan reserveer ik hem.',
-    '€ 85, bel 0612345678', '€ 85 via www.x.nl', '€ 85 of zeventig euro', 'Ik wil er iets meer voor.',
-    '€ 85, er zijn andere bieders.', 'Ik heb al een hoger bod, dus € 85.', '',
+    '€70 mag ook.', '€85, of 70 als je snel bent.', 'Akkoord, €85!', '€85, dan reserveer ik hem.',
+    '€85, bel 0612345678', '€85 via www.x.nl', '€85 of zeventig euro', 'Ik wil er iets meer voor.',
+    '€85, er zijn andere bieders.', 'Ik heb al een hoger bod, dus €85.', '',
   ]) fout(t);
-  fout('€ 85, of € 24.', { feiten: '24 delen' });
+  fout('€85, of €24.', { feiten: '24 delen' });
 });
 
 test('vaste zinnen halen de eigen controle', () => {
@@ -31,7 +39,7 @@ test('ronde: bodem gaat nooit naar Claude en foute tekst valt terug op een vaste
   const gezien = [];
   const ai = {
     leesBericht: async (...a) => { gezien.push(a); return { soort: 'bod', bod: 6000, antwoordbaar: true }; },
-    schrijfBericht: async (...a) => { gezien.push(a); return 'Deal, € 60!'; },
+    schrijfBericht: async (...a) => { gezien.push(a); return 'Deal, €60!'; },
   };
   const ad = { titel: 'Lamp', feiten: '', vraagprijs: 10000, bodem: 7531 };
   const u = await ronde(ad, nieuweStand(), [{ van: 'bieder', tekst: '60?' }], ai);

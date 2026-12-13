@@ -80,5 +80,5 @@ export function beslis(advertentie, stand, gelezen) {
 }
 
 export function euro(centen) {
-  return centen % 100 === 0 ? `€ ${centen / 100}` : `€ ${(centen / 100).toFixed(2).replace('.', ',')}`;
+  return centen % 100 === 0 ? `€${centen / 100}` : `€${(centen / 100).toFixed(2).replace('.', ',')}`;
 }

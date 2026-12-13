@@ -15,7 +15,7 @@ Alle opdrachten draaien vanuit de map van deze skill: `node bodbot.js <opdracht>
 2. Controleer Node 20.11 of nieuwer, Google Chrome en een ingelogde `claude`-opdracht. Voer daarna `npm install` uit.
 3. `node bodbot.js inloggen`. De gebruiker logt zelf in. Vraag nooit om een wachtwoord of code.
 4. `node bodbot.js advertenties`. Laat de gebruiker controleren of de vraagprijzen kloppen.
-5. Vraag per advertentie de bodemprijs en de feiten die een bieder mag weten (staat, maten, ophalen of verzenden). Sla op met `instellen`. Verzin geen feiten.
+5. Vraag per advertentie de bodemprijs en sla die op met `instellen`. Omschrijving, kenmerken en verzendkosten leest de bot zelf uit de advertentie; `--feiten` is alleen voor extra's die daar niet in staan. Verzin geen feiten.
 6. `node bodbot.js proef` en bespreek de voorstellen.
 
 ## Regels
