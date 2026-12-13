@@ -15,7 +15,7 @@ Dit is een hobbyproject, geen product van Marktplaats.
 
 - **Je account:** er is geen officiële koppeling voor particulieren. De bot leest en antwoordt via een eigen Chrome-profiel waarin jij bent ingelogd. De voorwaarden noemen dit niet, maar Marktplaats mag je account beperken bij gebruik dat het onredelijk vindt. Dat risico is voor jou.
 - **Een ja is een ja:** standaard meldt de bot een goed bod alleen aan jou. Zet je `--verkopen ja` aan, dan zegt hij de verkoop zelf toe, en dat kan bindend zijn.
-- **Privacy:** berichten van bieders gaan naar Claude om te worden gelezen, via jouw eigen abonnement. Instellingen en je sessie blijven op je computer, in `~/.bodbot`.
+- **Privacy:** berichten van bieders gaan naar Claude om te worden gelezen, via jouw eigen abonnement. Instellingen en je sessie blijven op je computer, in `~/.bodbot`. In die map zit je ingelogde Marktplaats-sessie: deel of kopieer hem nooit.
 - **Hij kan stukgaan:** verandert Marktplaats de site, dan werkt hij niet meer tot iemand hem aanpast.
 
 ## Installeren
@@ -48,7 +48,8 @@ Biedingen via de aparte biedknop op Marktplaats ziet hij nog niet, alleen chatbe
 Bieders zullen proberen de bot te misleiden. Daarom:
 
 - beslist gewone code over elk bedrag, niet Claude;
-- krijgt Claude je bodemprijs nooit te zien en kan het niets op je computer uitvoeren;
+- heeft de Claude die berichten leest geen gereedschappen, en kent die je bodemprijs niet;
+- krijgt de Claude Code-sessie waarmee je de bot bedient alleen een samenvatting te zien, nooit de letterlijke tekst van een bieder;
 - gaan links, nep-systeemteksten en onzichtbare tekens meteen naar jou;
 - telt een bod alleen als het bedrag in cijfers in het bericht staat;
 - wordt elk antwoord voor verzending gecontroleerd op bedragen, toezeggingen en contactgegevens.

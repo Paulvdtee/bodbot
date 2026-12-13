@@ -1,6 +1,6 @@
 {
   "name": "bodbot",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Onderhandelt met bieders op je eigen Marktplaats-advertenties, boven een geheime bodemprijs.",
   "author": { "name": "Paulvdtee" },
   "repository": "https://github.com/Paulvdtee/bodbot",

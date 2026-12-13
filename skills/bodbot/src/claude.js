@@ -24,7 +24,7 @@ function vraagClaude(systeem, invoer, schema) {
       clearTimeout(klok);
       try {
         const r = JSON.parse(uit);
-        if (r.is_error || !r.structured_output) throw new Error(r.result || 'geen bruikbaar antwoord');
+        if (r.is_error || !r.structured_output) throw new Error(r.is_error ? String(r.result).slice(0, 200) : 'geen bruikbaar antwoord');
         klaar(r.structured_output);
       } catch (e) { mis(new Error(`Claude-fout (code ${code}): ${e.message} ${err.slice(0, 300)}`)); }
     });

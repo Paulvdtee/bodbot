@@ -4,6 +4,7 @@ import { inloggen, metMarktplaats, plat } from './src/marktplaats.js';
 import { leesAdvertenties, bewaarAdvertenties, leesGesprekken, bewaarGesprekken } from './src/opslag.js';
 import { controleerAdvertentie, nieuweStand, euro } from './src/regels.js';
 import { start, stop, status, waak } from './src/dienst.js';
+import { naam, bericht } from './src/weergave.js';
 import { ronde } from './src/onderhandelaar.js';
 
 const UITLEG = `Gebruik: node bodbot.js <opdracht>
@@ -35,7 +36,7 @@ async function werk({ versturen }) {
     const gelezen = new Map();
     const plannen = [];
     for (const g of await lijst()) {
-      const toon = (regel) => console.log(`\n${g.titel} / ${g.bieder}\n  ${regel}`);
+      const toon = (regel) => console.log(`\n${g.titel} / ${naam(g.bieder)}\n  ${regel}`);
       const eigen = ingesteld[g.itemId];
       const onthouden = geheugen[g.id] ?? { itemId: g.itemId, stand: nieuweStand(), verstuurd: [] };
       if (!eigen?.bodem) { toon('Overgeslagen: nog geen bodemprijs.'); continue; }
@@ -61,7 +62,7 @@ async function werk({ versturen }) {
     plannen.sort((x, y) => rang(y) - rang(x));
     const vergeven = new Set(Object.values(geheugen).filter((x) => x.vergeven).map((x) => x.itemId));
     for (const { g, onthouden, laatste, u } of plannen) {
-      console.log(`\n${g.titel} / ${g.bieder}\n  Bieder: ${laatste.tekst}`);
+      console.log(`\n${g.titel} / ${naam(g.bieder)}\n  ${bericht(laatste.tekst, u.gelezen)}`);
       if (vergeven.has(g.itemId)) { console.log('  Wacht: er ligt al een akkoord of acceptabel bod van iemand anders.'); continue; }
       if (u.terugval) console.log(`  (eerdere versie afgekeurd: ${u.terugval.join(', ')})`);
       const dealInZicht = u.actie.soort === 'accepteren' || (u.actie.soort === 'melden' && u.actie.deal);
