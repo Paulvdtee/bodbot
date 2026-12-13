@@ -1,3 +1,5 @@
+<img src="assets/logo.svg" alt="Bodbot: een knipogend prijskaartje met een euroteken als oog" width="140">
+
 # Bodbot
 
 Een skill voor Claude Code die met bieders onderhandelt over je eigen Marktplaats-advertenties. Jij stelt een geheime bodemprijs in. De bot doet de tegenbiedingen, altijd vriendelijk en met je/jij.
@@ -36,6 +38,8 @@ Start Claude Code opnieuw en zeg: **zet bodbot op**. Claude helpt je met inlogge
 - Zakt alleen als de bieder omhoog gaat, en nooit onder je bodemprijs.
 - Stopt met andere bieders zodra er een deal ligt.
 - Stuurt je een melding bij een deal, een vraag die hij niet kan beantwoorden of een verdacht bericht. Adres, afspraak en betaling regel je zelf.
+
+Hij is nog jong: een tegenbod is uitgebreid getest met verzonnen bieders, maar nog niet in een echt gesprek. Begin dus met `proef`.
 
 Biedingen via de aparte biedknop op Marktplaats ziet hij nog niet, alleen chatberichten.
 

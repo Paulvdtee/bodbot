@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Bodbot"><rect width="1024" height="1024" rx="224" fill="#14463A"/><g>
+  <circle cx="490" cy="152" r="42" fill="#FF6B4A"/>
+  <rect x="196" y="560" width="72" height="150" rx="36" fill="#FF6B4A"/>
+  <rect x="756" y="560" width="72" height="150" rx="36" fill="#FF6B4A"/>
+  <path d="M408 262 H616 Q642 262 660 280 L770 396 Q788 416 788 442 V800 Q788 864 724 864 H300 Q236 864 236 800 V442 Q236 416 254 396 L364 280 Q382 262 408 262 Z" fill="#FFF3DC"/>
+  <circle cx="512" cy="352" r="36" fill="#14463A"/>
+  <path d="M512 352 C516 270 478 240 490 160" fill="none" stroke="#FF6B4A" stroke-width="24" stroke-linecap="round"/>
+  <g fill="none" stroke="#14463A" stroke-width="34" stroke-linecap="round">
+    <path d="M462 508 A74 74 0 1 0 462 622"/>
+    <path d="M322 544 H420 M322 588 H420"/>
+    <path d="M584 582 Q642 520 700 582"/>
+    <path d="M408 716 Q524 806 628 702"/>
+  </g>
+</g></svg>
