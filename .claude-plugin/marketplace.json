@@ -1,0 +1,7 @@
+{
+  "name": "bodbot",
+  "owner": { "name": "Paulvdtee" },
+  "plugins": [
+    { "name": "bodbot", "source": "./", "description": "Onderhandelt met bieders op je eigen Marktplaats-advertenties." }
+  ]
+}

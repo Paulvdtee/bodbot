@@ -28,13 +28,13 @@ export function feitenUit(l) {
   return regels.filter(Boolean).join('\n');
 }
 
-async function open() {
+async function open({ zichtbaar = false } = {}) {
   await mkdir(PROFIEL, { recursive: true, mode: 0o700 });
-  return chromium.launchPersistentContext(PROFIEL, { channel: 'chrome', headless: false, viewport: null });
+  return chromium.launchPersistentContext(PROFIEL, { channel: 'chrome', headless: !zichtbaar, viewport: null });
 }
 
 export async function inloggen() {
-  const context = await open();
+  const context = await open({ zichtbaar: true });
   try {
     const pagina = context.pages()[0] ?? await context.newPage();
     const ingelogd = wachtOp(pagina, 'conversations.getConversations', 10 * 60_000);
@@ -64,7 +64,7 @@ export async function metMarktplaats(doe) {
       const antwoord = wachtOp(pagina, 'conversations.getConversations').catch(() => null);
       await pagina.goto(BERICHTEN, { waitUntil: 'domcontentloaded' });
       const r = await antwoord;
-      if (!r) throw new Error('Geen gesprekken ontvangen. Waarschijnlijk ben je uitgelogd: voer "inloggen" opnieuw uit. Toont Marktplaats een controlepagina, stop dan en gebruik de gewone site.');
+      if (!r) throw Object.assign(new Error('Geen gesprekken ontvangen. Waarschijnlijk ben je uitgelogd: log opnieuw in. Toont Marktplaats een controlepagina, stop dan en gebruik de gewone site.'), { definitief: true });
       return (await r.json()).result.data
         .filter((g) => g.sellerId !== g.otherParticipant.id) // alleen eigen advertenties
         .map((g) => ({

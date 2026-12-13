@@ -1,23 +1,56 @@
 # Bodbot
 
-Een skill voor Claude Code die onderhandelt over je eigen Marktplaats-advertenties. Jij stelt een geheime bodemprijs in, de bot doet de tegenbiedingen en jij beslist over de verkoop.
+Een skill voor Claude Code die met bieders onderhandelt over je eigen Marktplaats-advertenties. Jij stelt een geheime bodemprijs in. De bot doet de tegenbiedingen, altijd vriendelijk en met je/jij.
 
-**Vroege versie:** `proef` laat zien wat de bot zou antwoorden, `live` doet één ronde echt. Hij draait nog niet vanzelf door en stuurt nog geen meldingen.
+> Bieder: Hoi, zou je hem voor 80 euro willen verkopen?
+> Bodbot: Hoi, bedankt voor je bod! Dat vind ik net wat te weinig voor deze tafel, maar voor €110 mag je hem hebben. Wat denk je?
 
-## Hoe het werkt
-
-Gewone code bepaalt elk bedrag. Claude leest wat de bieder bedoelt en schrijft het antwoord, maar krijgt je bodemprijs nooit te zien. Daarna controleert code of er geen ander bedrag, ongewenste toezegging of contactgegeven in de tekst staat.
-
-Bieders kunnen proberen de bot te misleiden. Verdachte berichten gaan daarom meteen naar jou, Claude kan niets op je computer uitvoeren, en een bod telt alleen als het bedrag echt in het bericht staat. Waterdicht is dat nooit: zet `--verkopen ja` alleen aan bij een bodemprijs waar je achter staat.
-
-## Installeren
-
-Nodig: Claude Code, Node 20.11 of nieuwer en Google Chrome. Alleen getest op een Mac.
-
-Zet de map `skills/bodbot` in `~/.claude/skills/` en vraag Claude: "zet bodbot op".
+(Uit de meegeleverde simulatie, met een verzonnen tafel en een verzonnen bieder.)
 
 ## Lees dit eerst
 
-- Dit is geen product van Marktplaats en er is geen officiële koppeling. De bot leest mee in een Chrome-venster waarin jij bent ingelogd. Marktplaats kan je account beperken als het dat onredelijk gebruik vindt. Gebruik is op eigen risico.
-- Berichten van bieders gaan naar Claude om te worden gelezen. Instellingen en je sessie blijven op je eigen computer, in `~/.bodbot`.
-- Marktplaats kan de site wijzigen. Dan werkt de bot niet meer tot iemand hem aanpast.
+Dit is een hobbyproject, geen product van Marktplaats.
+
+- **Je account:** er is geen officiële koppeling voor particulieren. De bot leest en antwoordt via een eigen Chrome-profiel waarin jij bent ingelogd. De voorwaarden noemen dit niet, maar Marktplaats mag je account beperken bij gebruik dat het onredelijk vindt. Dat risico is voor jou.
+- **Een ja is een ja:** standaard meldt de bot een goed bod alleen aan jou. Zet je `--verkopen ja` aan, dan zegt hij de verkoop zelf toe, en dat kan bindend zijn.
+- **Privacy:** berichten van bieders gaan naar Claude om te worden gelezen, via jouw eigen abonnement. Instellingen en je sessie blijven op je computer, in `~/.bodbot`.
+- **Hij kan stukgaan:** verandert Marktplaats de site, dan werkt hij niet meer tot iemand hem aanpast.
+
+## Installeren
+
+Nodig: een Mac, Claude Code (ingelogd), Node 21 of nieuwer en Google Chrome. Op Linux en Windows is hij niet getest; op Windows werkt vanzelf draaien niet.
+
+Typ in Claude Code:
+
+```
+/plugin marketplace add Paulvdtee/bodbot
+/plugin install bodbot@bodbot
+```
+
+Start Claude Code opnieuw en zeg: **zet bodbot op**. Claude helpt je met inloggen, bodemprijzen en een proef waarbij niets wordt verstuurd.
+
+## Wat hij doet
+
+- Kijkt elk kwartier tussen 8 en 22 uur, zolang je computer wakker is. Na opnieuw opstarten moet je hem zelf weer starten.
+- Leest omschrijving, kenmerken en verzendkosten uit je advertentie.
+- Zakt alleen als de bieder omhoog gaat, en nooit onder je bodemprijs.
+- Stopt met andere bieders zodra er een deal ligt.
+- Stuurt je een melding bij een deal, een vraag die hij niet kan beantwoorden of een verdacht bericht. Adres, afspraak en betaling regel je zelf.
+
+Biedingen via de aparte biedknop op Marktplaats ziet hij nog niet, alleen chatberichten.
+
+## Prompt injection
+
+Bieders zullen proberen de bot te misleiden. Daarom:
+
+- beslist gewone code over elk bedrag, niet Claude;
+- krijgt Claude je bodemprijs nooit te zien en kan het niets op je computer uitvoeren;
+- gaan links, nep-systeemteksten en onzichtbare tekens meteen naar jou;
+- telt een bod alleen als het bedrag in cijfers in het bericht staat;
+- wordt elk antwoord voor verzending gecontroleerd op bedragen, toezeggingen en contactgegevens.
+
+Waterdicht is dat niet. Vind je een gat, maak dan een issue aan.
+
+## Stoppen en verwijderen
+
+Zeg "stop bodbot", of voer in de map van de skill `node bodbot.js stop` uit. Verwijder daarna `~/.bodbot` om alle gegevens en de login te wissen.

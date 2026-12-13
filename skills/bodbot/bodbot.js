@@ -3,6 +3,7 @@ import { parseArgs } from 'node:util';
 import { inloggen, metMarktplaats, plat } from './src/marktplaats.js';
 import { leesAdvertenties, bewaarAdvertenties, leesGesprekken, bewaarGesprekken } from './src/opslag.js';
 import { controleerAdvertentie, nieuweStand, euro } from './src/regels.js';
+import { start, stop, status, waak } from './src/dienst.js';
 import { ronde } from './src/onderhandelaar.js';
 
 const UITLEG = `Gebruik: node bodbot.js <opdracht>
@@ -14,7 +15,9 @@ const UITLEG = `Gebruik: node bodbot.js <opdracht>
   vergeten <nummer>            bot bemoeit zich niet meer met deze advertentie
                                --verkopen ja: bot mag zelf ja zeggen vanaf de bodem
   proef                        toont wat de bot zou antwoorden; verstuurt niets
-  live                         één ronde echt antwoorden`;
+  live                         één ronde echt antwoorden
+  start | stop | status        vanzelf draaien, elk kwartier tussen 8 en 22 uur
+  heropen <nummer>             koper haakte af: praat weer met andere bieders`;
 
 function centen(tekst, naam) {
   if (!/^\d+([.,]\d{1,2})?$/.test(tekst)) throw new Error(`${naam} moet een bedrag in euro's zijn, bijvoorbeeld 90 of 89,50`);
@@ -22,7 +25,9 @@ function centen(tekst, naam) {
 }
 
 // Leest alle gesprekken, beslist, en verstuurt daarna (alleen bij live).
+// Geeft terug wat de verkoper moet weten.
 async function werk({ versturen }) {
+  const meldingen = [];
   const ingesteld = await leesAdvertenties();
   const geheugen = await leesGesprekken();
   if (!versturen) console.log('PROEF: er wordt niets verstuurd.');
@@ -63,6 +68,7 @@ async function werk({ versturen }) {
       if (!u.tekst) {
         console.log(`  ${u.actie.soort === 'melden' ? 'Voor jou' : 'Niets'}: ${u.actie.reden}`);
         if (dealInZicht) vergeven.add(g.itemId);
+        if (u.actie.soort === 'melden') meldingen.push({ titel: g.titel, tekst: u.actie.reden });
         if (versturen) { geheugen[g.id] = { ...onthouden, stand: u.stand, vergeven: dealInZicht }; await bewaarGesprekken(geheugen); }
         continue;
       }
@@ -75,9 +81,11 @@ async function werk({ versturen }) {
       if (!await verstuur(g.id, u.tekst, laatste.id)) throw new Error('Ik zie het bericht niet terug in het gesprek. Kijk zelf even op Marktplaats; de bot laat dit gesprek nu met rust.');
       geheugen[g.id].stand = u.stand;
       await bewaarGesprekken(geheugen);
+      if (u.actie.soort === 'accepteren') meldingen.push({ titel: g.titel, tekst: `Verkocht voor ${euro(u.actie.bedrag)}. Zet op gereserveerd en regel de rest zelf.` });
       console.log(`  Verstuurd.${u.actie.soort === 'accepteren' ? ` Verkocht voor ${euro(u.actie.bedrag)}: zet de advertentie op gereserveerd en regel betaling en levering zelf.` : ''}`);
     }
   });
+  return meldingen;
 }
 
 const opdrachten = {
@@ -130,6 +138,22 @@ const opdrachten = {
 
   proef: () => werk({ versturen: false }),
   live: () => werk({ versturen: true }),
+
+  // Koper haakt af: laat de bot weer met de andere bieders praten.
+  async heropen([itemId]) {
+    if (!itemId) throw new Error('Geef het advertentienummer mee.');
+    const alles = await leesGesprekken();
+    const rij = Object.values(alles).filter((x) => x.itemId === itemId && x.vergeven);
+    if (!rij.length) throw new Error('Er ligt bij deze advertentie geen deal vast.');
+    for (const x of rij) x.vergeven = false;
+    await bewaarGesprekken(alles);
+    console.log('Heropend. De bot praat weer met andere bieders; het gesprek met de afgehaakte koper blijft bij jou.');
+  },
+
+  start: () => start(),
+  stop: () => stop(),
+  status: () => status(),
+  async waak() { await waak(() => werk({ versturen: true })); },
 };
 
 try {
