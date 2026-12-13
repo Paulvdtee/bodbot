@@ -2,11 +2,13 @@
 
 Een skill voor Claude Code die onderhandelt over je eigen Marktplaats-advertenties. Jij stelt een geheime bodemprijs in, de bot doet de tegenbiedingen en jij beslist over de verkoop.
 
-**Proefversie:** de bot leest berichten en laat zien wat hij zou antwoorden. Versturen kan hij nog niet.
+**Vroege versie:** `proef` laat zien wat de bot zou antwoorden, `live` doet één ronde echt. Hij draait nog niet vanzelf door en stuurt nog geen meldingen.
 
 ## Hoe het werkt
 
-Gewone code bepaalt elk bedrag. Claude leest wat de bieder bedoelt en schrijft het antwoord, maar krijgt je bodemprijs nooit te zien. Daarna controleert code of er geen ander bedrag, toezegging of contactgegeven in de tekst staat.
+Gewone code bepaalt elk bedrag. Claude leest wat de bieder bedoelt en schrijft het antwoord, maar krijgt je bodemprijs nooit te zien. Daarna controleert code of er geen ander bedrag, ongewenste toezegging of contactgegeven in de tekst staat.
+
+Bieders kunnen proberen de bot te misleiden. Verdachte berichten gaan daarom meteen naar jou, Claude kan niets op je computer uitvoeren, en een bod telt alleen als het bedrag echt in het bericht staat. Waterdicht is dat nooit: zet `--verkopen ja` alleen aan bij een bodemprijs waar je achter staat.
 
 ## Installeren
 
