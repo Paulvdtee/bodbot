@@ -13,7 +13,7 @@ Alle opdrachten draaien vanuit de map van deze skill: `node bodbot.js <opdracht>
 
 1. Vertel vooraf: Marktplaats heeft geen officiële koppeling voor particulieren. Deze bot leest en antwoordt via een eigen Chrome-profiel. De voorwaarden noemen dit niet, maar Marktplaats mag een account beperken bij onredelijk gebruik. Ga pas verder als de gebruiker dat goed vindt.
 2. Controleer Node 21 of nieuwer, Google Chrome en een ingelogde `claude`-opdracht. Voer daarna in deze map `npm install` uit.
-3. `node bodbot.js inloggen` (wacht tot tien minuten; draai het op de achtergrond). De gebruiker logt zelf in. Vraag nooit om een wachtwoord of code.
+3. `node bodbot.js inloggen` (wacht tot tien minuten; draai het op de achtergrond). De gebruiker logt zelf in, het liefst met e-mailadres en wachtwoord en met "Ingelogd blijven" aangevinkt; inloggen via Google kan in dit venster geweigerd worden. Vraag nooit om een wachtwoord of code.
 4. `node bodbot.js advertenties`. Laat de gebruiker controleren of de vraagprijzen kloppen.
 5. Vraag per advertentie de bodemprijs, en of de bot zelf ja mag zeggen of alleen moet melden. Sla op met `instellen <nummer> --bodem 90 --verkopen nee`. Omschrijving, kenmerken en verzendkosten leest de bot zelf; `--feiten` is alleen voor extra's die niet in de advertentie staan. Verzin geen feiten.
 6. `node bodbot.js proef` en bespreek de voorstellen.
